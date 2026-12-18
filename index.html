@@ -3,10 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#070709" />
-  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#f8f9fb" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self';"
+  />
 
   <title>שליו ארזואן | אגרוף תאילנדי</title>
   <meta
@@ -30,6 +34,7 @@
     content="טיפים להתחלה על שק אגרוף, בודק מידת כפפות וסרטוני אימון מהחדר מאשקלון."
   />
   <meta property="og:url" content="https://shalevnew.onrender.com/" />
+  <meta property="og:image" content="https://shalevnew.onrender.com/assets/hero.jpg" />
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image" />
@@ -38,6 +43,7 @@
     name="twitter:description"
     content="טיפים לאגרוף על שק למתחילים, בודק כפפות וסרטונים מהחדר."
   />
+  <meta name="twitter:image" content="https://shalevnew.onrender.com/assets/hero.jpg" />
 
   <!-- Schema.org Person -->
   <script type="application/ld+json">
@@ -155,7 +161,7 @@
               class="btn btn-primary"
               href="https://www.instagram.com/shalevarzuan"
               target="_blank"
-              rel="noopener noreferrer"
+              rel="noopener noreferrer nofollow"
             >
               <span data-i18n="cta_instagram">אינסטגרם</span>
               <span class="handle-pill">@shalevarzuan</span>
@@ -165,7 +171,7 @@
               class="btn btn-secondary"
               href="https://www.tiktok.com/@shalev_arzuan"
               target="_blank"
-              rel="noopener noreferrer"
+              rel="noopener noreferrer nofollow"
             >
               <span data-i18n="cta_tiktok">טיקטוק</span>
               <span class="handle-pill">@shalev_arzuan</span>
@@ -179,11 +185,13 @@
               src="assets/hero.jpg"
               alt="שליו ארזואן | אגרוף תאילנדי — אימון שק בחדר"
               class="hero-img"
+              decoding="async"
+              fetchpriority="high"
               data-fallback-hide="true"
             />
             <div class="media-placeholder hero-placeholder" data-placeholder-for="assets/hero.jpg">
               <div class="placeholder-top">
-                <span class="placeholder-tag">HOME BAG SETUP</span>
+                <span class="placeholder-tag">IG REEL / SETUP</span>
                 <span class="placeholder-path">assets/hero.jpg</span>
               </div>
               <div class="placeholder-center">
@@ -224,7 +232,7 @@
               אני שליו ארזואן (Shalev Arzuan) מאשקלון. אני עדיין בתחילת הדרך ברשתות — בלי מספרים ענקיים, אבל עם הרבה רצון להתקדם וללמד את מה שאני יודע ולומד בעצמי.
             </p>
             <p data-i18n="about_p2">
-              התוכנית הקרובה היא לשפץ את החדר, לתלות שק אגרוף כמו שצריך ולצלם את כל הסרטונים ישר משם — טכניקות בסיסיות, טעויות שמתקנים ואימונים יומיומיים.
+              התוכנית — טכניקות בסיסיות, טעויות שמתקנים ואימונים יומיומיים.
             </p>
             <p data-i18n="about_p3">
               האתר הזה נבנה כדי שיהיה פשוט, נגיש ומועיל למי שרוצה להתחיל להתאמן על שק ולא יודע מאיפה להתחיל.
@@ -347,7 +355,6 @@
             </article>
           </div>
 
-          <!-- בודק מידת כפפות לפי גיל, משקל וגובה -->
           <div class="glove-checker reveal" aria-labelledby="glove-checker-title">
             <div class="checker-top">
               <span class="section-eyebrow" data-i18n="checker_eyebrow">בודק כפפות מהיר</span>
@@ -367,6 +374,7 @@
                     name="userAge"
                     min="6"
                     max="90"
+                    inputmode="numeric"
                     placeholder="לדוגמה: 16"
                     required
                   />
@@ -381,6 +389,7 @@
                     min="20"
                     max="180"
                     step="0.5"
+                    inputmode="decimal"
                     placeholder="לדוגמה: 62"
                     required
                   />
@@ -394,6 +403,7 @@
                     name="userHeight"
                     min="100"
                     max="230"
+                    inputmode="numeric"
                     placeholder="לדוגמה: 172"
                     required
                   />
@@ -435,7 +445,7 @@
                 class="social-row"
                 href="https://www.instagram.com/shalevarzuan"
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="noopener noreferrer nofollow"
               >
                 <span>Instagram</span>
                 <strong class="ltr">@shalevarzuan</strong>
@@ -445,7 +455,7 @@
                 class="social-row"
                 href="https://www.tiktok.com/@shalev_arzuan"
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="noopener noreferrer nofollow"
               >
                 <span>TikTok</span>
                 <strong class="ltr">@shalev_arzuan</strong>
@@ -486,8 +496,8 @@
       </p>
 
       <div class="footer-links">
-        <a href="https://www.instagram.com/shalevarzuan" target="_blank" rel="noopener noreferrer">@shalevarzuan</a>
-        <a href="https://www.tiktok.com/@shalev_arzuan" target="_blank" rel="noopener noreferrer">@shalev_arzuan</a>
+        <a href="https://www.instagram.com/shalevarzuan" target="_blank" rel="noopener noreferrer nofollow">@shalevarzuan</a>
+        <a href="https://www.tiktok.com/@shalev_arzuan" target="_blank" rel="noopener noreferrer nofollow">@shalev_arzuan</a>
       </div>
     </div>
   </footer>

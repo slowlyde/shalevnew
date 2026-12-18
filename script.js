@@ -1,4 +1,3 @@
-/* source: script_2.js */
 document.addEventListener("DOMContentLoaded", () => {
   const yearEl = document.getElementById("year");
   if (yearEl) {
@@ -43,7 +42,11 @@ document.addEventListener("DOMContentLoaded", () => {
   // סימון קישור ניווט פעיל בגלילה
   const navLinks = Array.from(document.querySelectorAll(".main-nav a"));
   const sections = navLinks
-    .map((a) => document.querySelector(a.getAttribute("href")))
+    .map((a) => {
+      const href = a.getAttribute("href");
+      if (!href || !href.startsWith("#")) return null;
+      return document.getElementById(href.slice(1));
+    })
     .filter(Boolean);
 
   const updateActiveNav = () => {
