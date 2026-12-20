@@ -4,10 +4,51 @@ document.addEventListener("DOMContentLoaded", () => {
     yearEl.textContent = String(new Date().getFullYear());
   }
 
-  // תפריט מובייל
+  // Scroll Progress Bar
+  const scrollProgress = document.getElementById("scrollProgress");
+  const updateScrollProgress = () => {
+    if (!scrollProgress) return;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    scrollProgress.style.transform = `scaleX(${ratio})`;
+  };
+  window.addEventListener("scroll", updateScrollProgress, { passive: true });
+  updateScrollProgress();
+
+  // Spotlight effect on cards
+  const prefersReduced = () =>
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    document.documentElement.classList.contains("a11y-reduced-motion");
+
+  document.querySelectorAll(".spotlight-card").forEach((card) => {
+    card.addEventListener("pointermove", (e) => {
+      if (prefersReduced()) return;
+      const rect = card.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      card.style.setProperty("--mx", `${x.toFixed(1)}%`);
+      card.style.setProperty("--my", `${y.toFixed(1)}%`);
+    });
+  });
+
+  // Subtle 3D tilt on Hero photo
+  const heroTilt = document.getElementById("heroTilt");
+  if (heroTilt) {
+    heroTilt.addEventListener("pointermove", (e) => {
+      if (prefersReduced()) return;
+      const rect = heroTilt.getBoundingClientRect();
+      const rx = ((e.clientY - rect.top) / rect.height - 0.5) * -6;
+      const ry = ((e.clientX - rect.left) / rect.width - 0.5) * 6;
+      heroTilt.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+    });
+    heroTilt.addEventListener("pointerleave", () => {
+      heroTilt.style.transform = "";
+    });
+  }
+
+  // Mobile Menu
   const menuToggle = document.getElementById("menuToggle");
   const mobileNav = document.getElementById("mobileNav");
-
   const closeMobileNav = () => {
     if (!menuToggle || !mobileNav) return;
     menuToggle.setAttribute("aria-expanded", "false");
@@ -20,75 +61,154 @@ document.addEventListener("DOMContentLoaded", () => {
       menuToggle.setAttribute("aria-expanded", String(!expanded));
       mobileNav.hidden = expanded;
     });
-
-    mobileNav.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", closeMobileNav);
-    });
-
-    window.addEventListener("resize", () => {
-      if (window.innerWidth > 760 && !mobileNav.hidden) {
-        closeMobileNav();
-      }
-    });
-
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !mobileNav.hidden) {
-        closeMobileNav();
-        menuToggle.focus();
-      }
-    });
+    mobileNav.querySelectorAll("a").forEach((a) => a.addEventListener("click", closeMobileNav));
   }
 
-  // סימון קישור ניווט פעיל בגלילה
+  // Accessibility Panel + persistence
+  const a11yToggle = document.getElementById("a11yToggle");
+  const a11yPanel = document.getElementById("a11yPanel");
+  const a11yClose = document.getElementById("a11yClose");
+  const a11yStatus = document.getElementById("a11yStatus");
+  const a11yContrast = document.getElementById("a11yContrast");
+  const a11yDyslexia = document.getElementById("a11yDyslexia");
+  const a11yLinks = document.getElementById("a11yLinks");
+  const a11yMotion = document.getElementById("a11yMotion");
+  const a11yReset = document.getElementById("a11yReset");
+
+  const defaultA11y = {
+    scale: 1,
+    contrast: false,
+    dyslexia: false,
+    links: false,
+    motion: false
+  };
+
+  let a11yState = { ...defaultA11y };
+  try {
+    const saved = JSON.parse(localStorage.getItem("shalev_a11y") || "null");
+    if (saved) a11yState = { ...defaultA11y, ...saved };
+  } catch (_) {}
+
+  const applyA11y = (msg = "") => {
+    document.documentElement.style.setProperty("--font-scale", String(a11yState.scale));
+    document.documentElement.classList.toggle("a11y-contrast", a11yState.contrast);
+    document.documentElement.classList.toggle("a11y-dyslexia", a11yState.dyslexia);
+    document.documentElement.classList.toggle("a11y-links", a11yState.links);
+    document.documentElement.classList.toggle("a11y-reduced-motion", a11yState.motion);
+
+    a11yContrast?.setAttribute("aria-pressed", String(a11yState.contrast));
+    a11yDyslexia?.setAttribute("aria-pressed", String(a11yState.dyslexia));
+    a11yLinks?.setAttribute("aria-pressed", String(a11yState.links));
+    a11yMotion?.setAttribute("aria-pressed", String(a11yState.motion));
+
+    try {
+      localStorage.setItem("shalev_a11y", JSON.stringify(a11yState));
+    } catch (_) {}
+
+    if (a11yStatus && msg) a11yStatus.textContent = msg;
+  };
+
+  applyA11y();
+
+  a11yToggle?.addEventListener("click", () => {
+    if (!a11yPanel) return;
+    const isOpen = !a11yPanel.hidden;
+    a11yPanel.hidden = isOpen;
+    a11yToggle.setAttribute("aria-expanded", String(!isOpen));
+    if (!isOpen) a11yClose?.focus();
+  });
+
+  a11yClose?.addEventListener("click", () => {
+    if (!a11yPanel || !a11yToggle) return;
+    a11yPanel.hidden = true;
+    a11yToggle.setAttribute("aria-expanded", "false");
+    a11yToggle.focus();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && a11yPanel && !a11yPanel.hidden) {
+      a11yPanel.hidden = true;
+      a11yToggle?.setAttribute("aria-expanded", "false");
+      a11yToggle?.focus();
+    }
+  });
+
+  document.querySelectorAll("[data-a11y='font-up']").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      a11yState.scale = Math.min(1.35, Number((a11yState.scale + 0.1).toFixed(2)));
+      applyA11y(`גודל טקסט: ${Math.round(a11yState.scale * 100)}%`);
+    })
+  );
+
+  document.querySelectorAll("[data-a11y='font-down']").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      a11yState.scale = Math.max(0.85, Number((a11yState.scale - 0.1).toFixed(2)));
+      applyA11y(`גודל טקסט: ${Math.round(a11yState.scale * 100)}%`);
+    })
+  );
+
+  a11yContrast?.addEventListener("click", () => {
+    a11yState.contrast = !a11yState.contrast;
+    applyA11y("ניגודיות גבוהה עודכנה");
+  });
+
+  a11yDyslexia?.addEventListener("click", () => {
+    a11yState.dyslexia = !a11yState.dyslexia;
+    applyA11y("גופן קריא עודכן");
+  });
+
+  a11yLinks?.addEventListener("click", () => {
+    a11yState.links = !a11yState.links;
+    applyA11y("הדגשת קישורים עודכנה");
+  });
+
+  a11yMotion?.addEventListener("click", () => {
+    a11yState.motion = !a11yState.motion;
+    applyA11y("מצב הפחתת תנועה עודכן");
+  });
+
+  a11yReset?.addEventListener("click", () => {
+    a11yState = { ...defaultA11y };
+    applyA11y("הגדרות הנגישות אופסו");
+  });
+
+  // Active Nav on Scroll
   const navLinks = Array.from(document.querySelectorAll(".main-nav a"));
   const sections = navLinks
-    .map((a) => {
-      const href = a.getAttribute("href");
-      if (!href || !href.startsWith("#")) return null;
-      return document.getElementById(href.slice(1));
-    })
+    .map((a) => document.getElementById((a.getAttribute("href") || "").slice(1)))
     .filter(Boolean);
 
   const updateActiveNav = () => {
-    const scrollPos = window.scrollY + 130;
-    let currentId = sections[0]?.id || "";
-
+    const pos = window.scrollY + 130;
+    let current = sections[0]?.id || "";
     sections.forEach((sec) => {
-      if (sec.offsetTop <= scrollPos) {
-        currentId = sec.id;
-      }
+      if (sec.offsetTop <= pos) current = sec.id;
     });
-
-    navLinks.forEach((link) => {
-      const match = link.getAttribute("href") === `#${currentId}`;
-      link.classList.toggle("active", match);
-    });
+    navLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === `#${current}`));
   };
-
   window.addEventListener("scroll", updateActiveNav, { passive: true });
   updateActiveNav();
 
-  // אנימציות גלילה
-  const revealEls = document.querySelectorAll(".reveal");
-  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const observer = new IntersectionObserver(
+  // Reveal on Scroll
+  const reveals = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window && !prefersReduced()) {
+    const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
+            io.unobserve(entry.target);
           }
         });
       },
-      { threshold: 0.12 }
+      { threshold: 0.1 }
     );
-
-    revealEls.forEach((el) => observer.observe(el));
+    reveals.forEach((el) => io.observe(el));
   } else {
-    revealEls.forEach((el) => el.classList.add("is-visible"));
+    reveals.forEach((el) => el.classList.add("is-visible"));
   }
 
-  // בדיקת תמונת פתיחה אם הועלתה
+  // Hero Image Fallback
   const heroImg = document.querySelector("[data-fallback-hide='true']");
   const heroPlaceholder = heroImg?.parentElement?.querySelector(".media-placeholder");
   if (heroImg && heroPlaceholder) {
@@ -100,99 +220,65 @@ document.addEventListener("DOMContentLoaded", () => {
       heroPlaceholder.style.display = "none";
       heroImg.style.display = "block";
     };
-    if (heroImg.complete && heroImg.naturalWidth > 0) {
-      showMedia();
-    } else {
-      showPlaceholder();
-    }
+    if (heroImg.complete && heroImg.naturalWidth > 0) showMedia();
+    else showPlaceholder();
     heroImg.addEventListener("load", showMedia);
     heroImg.addEventListener("error", showPlaceholder);
   }
 
-  // תרגומים עברית / אנגלית
+  // Translations (without room references)
   const translations = {
     en: {
       skip_link: "Skip to main content",
+      skip_tips: "Skip to tips & glove check",
       nav_home: "Home",
+      nav_tips: "Tips & Gloves",
       nav_about: "About",
-      nav_disciplines: "Focus",
-      nav_tips: "Bag Tips & Gloves",
       nav_contact: "Channels",
-      hero_badge: "Ashkelon • Home Bag Setup • Social",
-      hero_subname: "שליו ארזואן | אגרוף תאילנדי",
-      hero_discipline: "MUAY THAI | BAG TRAINING | HOME ROOM",
-      hero_lead:
-        "Building step by step: setting up my room, hanging a heavy bag, practicing clean fundamentals, and filming simple, honest training clips right from there.",
+      a11y_short: "A11y",
+      a11y_title: "Accessibility Tools",
+      a11y_font_up: "Increase text (+)",
+      a11y_font_down: "Decrease text (-)",
+      a11y_contrast: "High contrast",
+      a11y_font: "Readable font",
+      a11y_links: "Underline links",
+      a11y_motion: "Stop motion",
+      a11y_reset: "Reset settings",
+      hero_badge: "Ashkelon • Bag Work • Social",
+      hero_subname: "Shalev Arzuan • MUAY THAI",
+      hero_lead: "Clean fundamentals, structured bag work, and short clips — no clutter.",
       cta_instagram: "Instagram",
       cta_tiktok: "TikTok",
-      hero_slot_title: "Home Heavy Bag Corner",
-      hero_slot_desc:
-        "Once the room is set and the bag is up, you can place a photo at assets/hero.jpg.",
-      hero_caption_left: "שליו ארזואן • Home Sessions",
+      hero_slot_title: "Heavy Bag Photo",
+      hero_slot_desc: "Place an image at assets/hero.jpg to display it here.",
+      hero_caption_left: "Shalev Arzuan",
       hero_caption_right: "Ashkelon",
-      about_eyebrow: "01 / ABOUT",
-      about_title: "Starting Simple: Straight From the Room",
-      about_p1:
-        "I'm Shalev Arzuan (שליו ארזואן) from Ashkelon. My pages are still small and growing slowly, with real focus on learning and sharing practical basics.",
-      about_p2:
-        "The plan is to fix up my room, hang a heavy bag properly, and film my clips straight from there—simple drills, posture, and everyday progress.",
-      about_p3:
-        "This site is kept clean and easy so anyone starting out on a bag can get clear tips without confusion.",
-      pillar1_title: "Room & Heavy Bag",
-      pillar1_desc: "Safe space in the room, solid mount, and clear, straightforward videos.",
-      pillar2_title: "Consistency Over Ego",
-      pillar2_desc: "Three clean rounds of stance, breathing, and guard beat wild swinging.",
-      pillar3_title: "Small Community, Real Start",
-      pillar3_desc: "Built for beginners who want practical bag guidance from day one.",
-      disc_eyebrow: "02 / FOCUS",
-      disc_title: "What We Focus On in Training & Clips",
-      d1_title: "Beginner Heavy Bag Work",
-      d1_desc:
-        "How to stand in front of the bag, judge range, throw clean jabs and straights, and return to guard.",
-      d2_title: "Stance, Feet & Breathing",
-      d2_desc:
-        "Balance, light movement on the balls of the feet, and short exhales on punches so you don't gas out fast.",
-      d3_title: "Simple Combinations",
-      d3_desc:
-        "Short, repeatable combos (like 1-2 or 1-2-3) instead of complex sequences where hands drop.",
-      d4_title: "Muay Thai, Kickboxing & Boxing",
-      d4_desc:
-        "Stand-up fundamentals inspired by striking arts, always prioritizing wrist safety and control at home.",
-      tips_eyebrow: "03 / BEGINNER BAG TIPS & GLOVE CHECK",
-      tips_title: "How to Start on a Heavy Bag Without Hurting Yourself",
-      tip1_title: "Hand Wraps & Gloves First",
-      tip1_desc:
-        "Don't hit a heavy bag bare-knuckled or in flimsy gloves. Good wraps support your wrist and knuckles.",
-      tip2_title: "Land With Your Front Two Knuckles",
-      tip2_desc:
-        "On straight punches, aim to connect cleanly with the first two knuckles on a tight, firm fist.",
-      tip3_title: "Start Around 60% Power & Breathe",
-      tip3_desc:
-        "Beginners often throw max power for 20 seconds and burn out. Keep a steady rhythm, exhale, and keep hands up.",
-      tip4_title: "Keep Range Where Arms Nearly Extend",
-      tip4_desc:
-        "Too close makes punches cramped; too far pulls you off balance forward.",
-      checker_eyebrow: "QUICK GLOVE CHECK",
+      tips_eyebrow: "01 / TIPS & GLOVE CHECK",
+      tips_title: "Bag Tips & Glove Check",
+      tip1_title: "Wraps & Gloves First",
+      tip1_desc: "Never hit a heavy bag bare-knuckled. Good wraps stabilize wrists and knuckles.",
+      tip2_title: "Front Two Knuckles",
+      tip2_desc: "On straight punches, land cleanly with the first two knuckles on a tight fist.",
+      tip3_title: "60% Power & Breathing",
+      tip3_desc: "Steady pace, short exhales on punches, and hands up for accuracy and stamina.",
+      tip4_title: "Proper Range",
+      tip4_desc: "Stand where your arm nearly extends without leaning forward.",
+      checker_eyebrow: "GLOVE CHECK",
       checker_title: "Glove Size Estimate (oz) by Age, Weight & Height",
-      checker_desc:
-        "Enter your details for a rough bag glove size estimate. General guidance only—always test fit with hand wraps.",
+      checker_desc: "General bag estimate — always test fit with hand wraps.",
       label_age: "Age (yrs)",
       label_weight: "Weight (kg)",
       label_height: "Height (cm)",
       btn_check_glove: "Check Recommended Glove Size",
-      result_idle: "Your estimate will appear here after entering age, weight, and height.",
-      contact_eyebrow: "04 / CHANNELS & PLAN",
-      contact_title: "Where to Follow the Room Clips",
-      social_box_title: "My Social Pages",
-      social_box_desc:
-        "Small pages growing step by step—where room bag clips, basics, and beginner tips will live:",
+      result_idle: "Result will appear here after entering age, weight, and height.",
+      about_eyebrow: "02 / ABOUT",
+      about_title: "Shalev Arzuan — Muay Thai",
+      about_p1: "I'm Shalev Arzuan from Ashkelon, sharing training clips, Muay Thai basics, and practical bag tips.",
+      about_p2: "Plan: fundamentals, fixing common mistakes, and daily consistency.",
+      contact_eyebrow: "03 / CHANNELS",
+      contact_title: "Follow the Clips",
       location_label: "Location:",
       location_value: "Ashkelon, Israel",
-      room_plan_title: "Next Steps for the Room & Content",
-      room_plan_desc: "No hype—just a straightforward sequence:",
-      plan_1: "Prep the room corner and mount a heavy bag safely.",
-      plan_2: "Film short, clear clips of heavy bag work and basic drills.",
-      plan_3: "Share practical tips for people starting out and unsure where to begin.",
       footer_sub: "Ashkelon",
       footer_rights: "All rights reserved."
     }
@@ -208,60 +294,45 @@ document.addEventListener("DOMContentLoaded", () => {
   const langToggle = document.getElementById("langToggle");
   const langCode = document.getElementById("langCode");
 
-  const applyLanguage = (lang) => {
-    currentLang = lang;
-    const isEn = lang === "en";
+  langToggle?.addEventListener("click", () => {
+    currentLang = currentLang === "he" ? "en" : "he";
+    const isEn = currentLang === "en";
     document.documentElement.lang = isEn ? "en" : "he";
     document.documentElement.dir = isEn ? "ltr" : "rtl";
-
-    if (langCode) {
-      langCode.textContent = isEn ? "HE" : "EN";
-    }
-
+    if (langCode) langCode.textContent = isEn ? "HE" : "EN";
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const key = el.getAttribute("data-i18n");
       if (!key) return;
       el.textContent = isEn ? translations.en[key] || heDefaults[key] : heDefaults[key];
     });
-  };
-
-  langToggle?.addEventListener("click", () => {
-    applyLanguage(currentLang === "he" ? "en" : "he");
   });
 
-  // בודק מידת כפפות (oz) לפי גיל, משקל וגובה
+  // Glove Checker
   const gloveForm = document.getElementById("gloveForm");
   const gloveResult = document.getElementById("gloveResult");
 
   const getGloveRecommendation = (age, weightKg, heightCm) => {
-    const heightFactor = (heightCm - 165) * 0.18;
-    const effectiveWeight = weightKg + heightFactor;
-
+    const effectiveWeight = weightKg + (heightCm - 165) * 0.18;
     let oz = "12 oz";
-    let noteHe = "מידה נפוצה ונוחה לעבודת שק ולמידה של טכניקה.";
-    let noteEn = "A common, comfortable size for bag work and learning clean technique.";
+    let noteHe = "מידה נוחה לעבודת שק ולבניית טכניקה.";
+    let noteEn = "Comfortable bag size for building clean technique.";
 
     if (age < 12 || weightKg < 38) {
       oz = "8 oz – 10 oz";
-      noteHe = "לילדים/צעירים או משקל קל — חשוב שהכפפה תיסגר היטב על פרק כף היד ולא תחליק.";
-      noteEn = "For younger/lighter frames — make sure the wrist strap locks firmly without sliding.";
+      noteHe = "מתאים לצעירים או משקל קל — חשוב סגירה יציבה על פרק כף היד.";
+      noteEn = "For younger or lighter frames — ensure firm wrist support.";
     } else if (effectiveWeight < 55) {
       oz = "10 oz – 12 oz";
-      noteHe = "מתאים למשקל קל-בינוני על השק; מומלץ למדוד עם תחבושות כדי לוודא ריפוד מספק.";
-      noteEn = "Fits lighter-medium weights on the bag; test with wraps for enough knuckle padding.";
+      noteHe = "מתאים למשקל קל-בינוני; מומלץ למדוד עם תחבושות.";
+      noteEn = "Fits lighter-medium weights; test fit with wraps.";
     } else if (effectiveWeight < 78) {
       oz = "12 oz – 14 oz";
-      noteHe = "טווח מצוין לשק: 12oz למהירות ותחושה, או 14oz ליותר ריפוד והגנה על המפרקים.";
-      noteEn = "Great bag range: 12oz for speed/feel, or 14oz for extra padding and joint protection.";
+      noteHe = "טווח מצוין לשק: 12oz למהירות, 14oz ליותר ריפוד.";
+      noteEn = "Great bag range: 12oz for speed, 14oz for extra padding.";
     } else {
       oz = "14 oz – 16 oz";
-      noteHe = "למשקל/גובה גבוהים מומלץ בדרך כלל 14oz–16oz לשמירה טובה יותר על כף היד והמפרקים על השק.";
-      noteEn = "For heavier or taller builds, 14oz–16oz usually gives better wrist and knuckle protection on a heavy bag.";
-    }
-
-    if (age < 15 && oz !== "8 oz – 10 oz") {
-      noteHe += " בגיל צעיר כדאי להעדיף כפפה שיושבת צמוד ויציב ולא כבדה מדי לעייפות.";
-      noteEn += " For younger ages, prioritize a snug, stable fit that doesn't tire out the arms too fast.";
+      noteHe = "מומלץ לשמירה טובה יותר על פרק כף היד והמפרקים על השק.";
+      noteEn = "Recommended for extra wrist and knuckle protection on a bag.";
     }
 
     return { oz, noteHe, noteEn };
@@ -271,47 +342,37 @@ document.addEventListener("DOMContentLoaded", () => {
     e.preventDefault();
     if (!gloveResult) return;
 
-    const ageVal = Number(document.getElementById("userAge")?.value);
-    const weightVal = Number(document.getElementById("userWeight")?.value);
-    const heightVal = Number(document.getElementById("userHeight")?.value);
+    const age = Number(document.getElementById("userAge")?.value);
+    const weight = Number(document.getElementById("userWeight")?.value);
+    const height = Number(document.getElementById("userHeight")?.value);
 
-    const isValid =
-      Number.isFinite(ageVal) &&
-      ageVal >= 6 &&
-      ageVal <= 90 &&
-      Number.isFinite(weightVal) &&
-      weightVal >= 20 &&
-      weightVal <= 180 &&
-      Number.isFinite(heightVal) &&
-      heightVal >= 100 &&
-      heightVal <= 230;
+    const valid =
+      Number.isFinite(age) && age >= 6 && age <= 90 &&
+      Number.isFinite(weight) && weight >= 20 && weight <= 180 &&
+      Number.isFinite(height) && height >= 100 && height <= 230;
 
     gloveResult.textContent = "";
 
-    if (!isValid) {
-      const errP = document.createElement("p");
-      errP.className = "result-error";
-      errP.textContent =
+    if (!valid) {
+      const err = document.createElement("p");
+      err.className = "result-error";
+      err.textContent =
         currentLang === "en"
-          ? "Please enter valid values: age (6–90), weight (20–180 kg), and height (100–230 cm)."
-          : "נא להזין נתונים תקינים: גיל (6–90), משקל (20–180 ק״ג) וגובה (100–230 ס״מ).";
-      gloveResult.appendChild(errP);
+          ? "Enter valid values: age (6–90), weight (20–180 kg), height (100–230 cm)."
+          : "נא להזין נתונים תקינים: גיל (6–90), משקל (20–180 ק״ג), גובה (100–230 ס״מ).";
+      gloveResult.appendChild(err);
       return;
     }
 
-    const { oz, noteHe, noteEn } = getGloveRecommendation(ageVal, weightVal, heightVal);
-
+    const { oz, noteHe, noteEn } = getGloveRecommendation(age, weight, height);
     const badge = document.createElement("span");
     badge.className = "result-badge";
     badge.textContent =
-      currentLang === "en"
-        ? `Age ${ageVal} • ${weightVal} kg • ${heightVal} cm`
-        : `גיל ${ageVal} • ${weightVal} ק״ג • ${heightVal} ס״מ`;
+      currentLang === "en" ? `Age ${age} • ${weight} kg • ${height} cm` : `גיל ${age} • ${weight} ק״ג • ${height} ס״מ`;
 
     const ozEl = document.createElement("p");
     ozEl.className = "result-oz ltr";
-    ozEl.textContent =
-      currentLang === "en" ? `Suggested Bag Glove: ${oz}` : `המלצה משוערת לשק: ${oz}`;
+    ozEl.textContent = currentLang === "en" ? `Suggested Bag Glove: ${oz}` : `המלצה משוערת לשק: ${oz}`;
 
     const noteEl = document.createElement("p");
     noteEl.className = "result-note";
