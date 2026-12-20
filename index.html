@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0e1015" />
+  <meta name="theme-color" content="#07080c" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
@@ -23,29 +23,14 @@
   <link rel="alternate" hreflang="en" href="https://shalevnew.onrender.com/?lang=en" />
   <link rel="alternate" hreflang="x-default" href="https://shalevnew.onrender.com/" />
 
-  <!-- Open Graph -->
   <meta property="og:type" content="profile" />
   <meta property="og:locale" content="he_IL" />
-  <meta property="og:locale:alternate" content="en_US" />
   <meta property="og:site_name" content="שליו ארזואן | אגרוף תאילנדי" />
   <meta property="og:title" content="שליו ארזואן | אגרוף תאילנדי" />
-  <meta
-    property="og:description"
-    content="טיפים להתחלה על שק אגרוף, בודק מידת כפפות וסרטוני אימון מאשקלון."
-  />
+  <meta property="og:description" content="טיפים להתחלה על שק אגרוף, בודק מידת כפפות וסרטוני אימון מאשקלון." />
   <meta property="og:url" content="https://shalevnew.onrender.com/" />
   <meta property="og:image" content="https://shalevnew.onrender.com/assets/hero.jpg" />
 
-  <!-- Twitter -->
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="שליו ארזואן | אגרוף תאילנדי" />
-  <meta
-    name="twitter:description"
-    content="טיפים לאגרוף על שק למתחילים, בודק כפפות וסרטונים."
-  />
-  <meta name="twitter:image" content="https://shalevnew.onrender.com/assets/hero.jpg" />
-
-  <!-- Schema.org Person -->
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -59,14 +44,6 @@
         "addressRegion": "מחוז הדרום",
         "addressCountry": "IL"
       },
-      "knowsAbout": [
-        "אגרוף",
-        "אגרוף תאילנדי",
-        "קיקבוקס",
-        "אימוני שק",
-        "טיפים למתחילים",
-        "מידות כפפות אגרוף"
-      ],
       "url": "https://shalevnew.onrender.com/",
       "sameAs": [
         "https://www.instagram.com/shalevarzuan",
@@ -84,14 +61,12 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <canvas id="arenaCanvas" class="arena-canvas" aria-hidden="true"></canvas>
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
 
   <a class="skip-link" href="#main-content" data-i18n="skip_link">דלג לתוכן המרכזי</a>
   <a class="skip-link" href="#bag-tips" data-i18n="skip_tips">דלג לטיפים ובודק כפפות</a>
-
-  <div class="bg-orb bg-orb-red" aria-hidden="true"></div>
-  <div class="bg-orb bg-orb-crimson" aria-hidden="true"></div>
-  <div class="bg-grid" aria-hidden="true"></div>
 
   <header class="site-header" id="top">
     <div class="header-inner">
@@ -115,19 +90,13 @@
           aria-expanded="false"
           aria-controls="a11yPanel"
           aria-label="פתח תפריט נגישות"
-          data-i18n-title="a11y_btn"
         >
           <span aria-hidden="true">♿</span>
           <span data-i18n="a11y_short">נגישות</span>
         </button>
 
-        <button
-          type="button"
-          class="lang-toggle"
-          id="langToggle"
-          aria-label="החלף שפה לעברית או אנגלית"
-        >
-          <span class="lang-code" id="langCode">EN</span>
+        <button type="button" class="lang-toggle" id="langToggle" aria-label="החלף שפה לעברית או אנגלית">
+          <span id="langCode">EN</span>
         </button>
 
         <button
@@ -144,14 +113,7 @@
       </div>
     </div>
 
-    <!-- פאנל נגישות -->
-    <aside
-      class="a11y-panel"
-      id="a11yPanel"
-      role="region"
-      aria-label="הגדרות נגישות"
-      hidden
-    >
+    <aside class="a11y-panel" id="a11yPanel" role="region" aria-label="הגדרות נגישות" hidden>
       <div class="a11y-panel-head">
         <h2 data-i18n="a11y_title">כלי נגישות</h2>
         <button type="button" class="a11y-close" id="a11yClose" aria-label="סגור תפריט נגישות">✕</button>
@@ -162,7 +124,7 @@
         <button type="button" class="a11y-opt" id="a11yContrast" aria-pressed="false" data-i18n="a11y_contrast">ניגודיות גבוהה</button>
         <button type="button" class="a11y-opt" id="a11yDyslexia" aria-pressed="false" data-i18n="a11y_font">גופן קריא</button>
         <button type="button" class="a11y-opt" id="a11yLinks" aria-pressed="false" data-i18n="a11y_links">הדגש קישורים</button>
-        <button type="button" class="a11y-opt" id="a11yMotion" aria-pressed="false" data-i18n="a11y_motion">עצור אנימציות</button>
+        <button type="button" class="a11y-opt" id="a11yMotion" aria-pressed="false" data-i18n="a11y_motion">עצור אפקטים</button>
         <button type="button" class="a11y-opt a11y-reset" id="a11yReset" data-i18n="a11y_reset">אפס הגדרות</button>
       </div>
       <p class="a11y-status" id="a11yStatus" role="status" aria-live="polite"></p>
@@ -176,8 +138,8 @@
     </div>
   </header>
 
-  <main id="main-content" class="single-column-main" tabindex="-1">
-    <!-- 1. עמוד ראשי (עמודה אחת) -->
+  <main id="main-content" tabindex="-1">
+    <!-- 1. Hero (עמודה אחת + מסגרת ניאון + תמונה קטנה) -->
     <section class="hero reveal" id="hero" aria-labelledby="hero-title">
       <div class="container stack-col">
         <div class="hero-badge">
@@ -185,49 +147,52 @@
           <span data-i18n="hero_badge">אשקלון • אימוני שק • רשתות</span>
         </div>
 
-        <h1 id="hero-title" class="hero-title">שליו ארזואן | אגרוף תאילנדי</h1>
-        <p class="hero-subname" data-i18n="hero_subname">Shalev Arzuan • MUAY THAI</p>
-
+        <h1 id="hero-title" class="hero-title decode-text" data-decode="שליו ארזואן | אגרוף תאילנדי">
+          שליו ארזואן | אגרוף תאילנדי
+        </h1>
+        <p class="hero-subname" data-i18n="hero_subname">SHALEV ARZUAN • MUAY THAI ARENA</p>
         <p class="hero-lead" data-i18n="hero_lead">
-          טכניקה בסיסית, עבודת שק מסודרת וסרטונים קצרים — בלי בלבולים.
+          טכניקה חדה, עבודת שק מסודרת וסרטונים קצרים — בלי בלבולים.
         </p>
 
-        <figure class="hero-frame tilt-card" id="heroTilt">
-          <img
-            src="./assets/hero.jpg"
-            alt="שליו ארזואן — אימון אגרוף תאילנדי על שק"
-            class="hero-img"
-            decoding="async"
-            fetchpriority="high"
-            data-fallback-hide="true"
-          />
-          <div class="media-placeholder hero-placeholder" data-placeholder-for="assets/hero.jpg">
-            <div class="placeholder-top">
-              <span class="placeholder-tag">MUAY THAI</span>
-              <span class="placeholder-path">assets/hero.jpg</span>
+        <div class="beam-wrap hero-beam">
+          <figure class="hero-frame tilt-card" id="heroTilt">
+            <img
+              src="./assets/hero.jpg"
+              alt="שליו ארזואן — אימון אגרוף תאילנדי על שק"
+              class="hero-img"
+              decoding="async"
+              fetchpriority="high"
+              data-fallback-hide="true"
+            />
+            <div class="media-placeholder hero-placeholder" data-placeholder-for="assets/hero.jpg">
+              <div class="placeholder-top">
+                <span class="placeholder-tag">MUAY THAI</span>
+                <span class="placeholder-path">assets/hero.jpg</span>
+              </div>
+              <div class="placeholder-center">
+                <div class="watermark-brand">SHALEV ARZUAN</div>
+                <p class="placeholder-title" data-i18n="hero_slot_title">תמונת אימון על השק</p>
+                <p class="placeholder-desc" data-i18n="hero_slot_desc">
+                  העלה תמונה ל-assets/hero.jpg והיא תופיע כאן.
+                </p>
+              </div>
+              <div class="placeholder-foot">
+                <span>BAG WORK</span>
+                <span>•</span>
+                <span>ASHKELON</span>
+              </div>
             </div>
-            <div class="placeholder-center">
-              <div class="watermark-brand">SHALEV ARZUAN</div>
-              <p class="placeholder-title" data-i18n="hero_slot_title">תמונת אימון על השק</p>
-              <p class="placeholder-desc" data-i18n="hero_slot_desc">
-                אפשר להעלות תמונה ל-assets/hero.jpg והיא תופיע כאן בגודל מותאם.
-              </p>
-            </div>
-            <div class="placeholder-foot">
-              <span>BAG WORK</span>
-              <span>•</span>
-              <span>ASHKELON</span>
-            </div>
-          </div>
-          <figcaption class="hero-caption">
-            <span data-i18n="hero_caption_left">שליו ארזואן</span>
-            <span data-i18n="hero_caption_right">אשקלון</span>
-          </figcaption>
-        </figure>
+            <figcaption class="hero-caption">
+              <span data-i18n="hero_caption_left">שליו ארזואן</span>
+              <span data-i18n="hero_caption_right">אשקלון</span>
+            </figcaption>
+          </figure>
+        </div>
 
         <div class="hero-cta">
           <a
-            class="btn btn-primary"
+            class="btn btn-primary ripple-btn"
             href="https://www.instagram.com/shalevarzuan"
             target="_blank"
             rel="noopener noreferrer"
@@ -237,7 +202,7 @@
           </a>
 
           <a
-            class="btn btn-secondary"
+            class="btn btn-secondary ripple-btn"
             href="https://www.tiktok.com/@shalev_arzuan"
             target="_blank"
             rel="noopener noreferrer"
@@ -249,108 +214,72 @@
       </div>
     </section>
 
-    <!-- 2. טיפים לשק + בודק מידת כפפות -->
+    <!-- 2. טיפים לשק + בודק כפפות -->
     <section class="section section-alt" id="bag-tips" aria-labelledby="tips-heading">
       <div class="container stack-col">
         <div class="section-head reveal">
           <span class="section-eyebrow" data-i18n="tips_eyebrow">01 / טיפים ובדיקת כפפות</span>
-          <h2 id="tips-heading" data-i18n="tips_title">טיפים לשק ובדיקת כפפות</h2>
+          <h2 id="tips-heading" class="decode-text" data-decode="טיפים לשק ובדיקת כפפות">טיפים לשק ובדיקת כפפות</h2>
         </div>
 
         <div class="stack-col reveal">
           <article class="tip-card spotlight-card">
             <span class="tip-badge">01</span>
             <h3 data-i18n="tip1_title">תחבושות וכפפות קודם</h3>
-            <p data-i18n="tip1_desc">
-              לא עובדים על שק בידיים חשופות. תחבושת טובה מייצבת את פרק כף היד והאצבעות.
-            </p>
+            <p data-i18n="tip1_desc">לא עובדים על שק בידיים חשופות. תחבושת טובה מייצבת את פרק כף היד והאצבעות.</p>
           </article>
 
           <article class="tip-card spotlight-card">
             <span class="tip-badge">02</span>
             <h3 data-i18n="tip2_title">פגיעה בשתי האצבעות הקדמיות</h3>
-            <p data-i18n="tip2_desc">
-              באגרוף ישר מרכזים את המגע בפרקי האצבעות הראשונים עם אגרוף סגור היטב.
-            </p>
+            <p data-i18n="tip2_desc">באגרוף ישר מרכזים את המגע בפרקי האצבעות הראשונים עם אגרוף סגור היטב.</p>
           </article>
 
           <article class="tip-card spotlight-card">
             <span class="tip-badge">03</span>
             <h3 data-i18n="tip3_title">60% עוצמה ונשימה</h3>
-            <p data-i18n="tip3_desc">
-              קצב רגוע, נשיפה קצרה בכל מכה וידיים למעלה — ככה שומרים על דיוק ועל אוויר.
-            </p>
+            <p data-i18n="tip3_desc">קצב רגוע, נשיפה קצרה בכל מכה וידיים למעלה — ככה שומרים על דיוק ועל אוויר.</p>
           </article>
 
           <article class="tip-card spotlight-card">
             <span class="tip-badge">04</span>
             <h3 data-i18n="tip4_title">מרחק עבודה נכון</h3>
-            <p data-i18n="tip4_desc">
-              עמוד במרחק שבו היד כמעט נמתחת עד הסוף בלי להישען קדימה.
-            </p>
+            <p data-i18n="tip4_desc">עמוד במרחק שבו היד כמעט נמתחת עד הסוף בלי להישען קדימה.</p>
           </article>
         </div>
 
-        <div class="glove-checker spotlight-card reveal" aria-labelledby="glove-checker-title">
-          <span class="section-eyebrow" data-i18n="checker_eyebrow">בודק כפפות</span>
-          <h3 id="glove-checker-title" data-i18n="checker_title">בדיקת מידת כפפות (oz) לפי גיל, משקל וגובה</h3>
-          <p class="contact-desc" data-i18n="checker_desc">
-            הערכה כללית לשק — מומלץ תמיד למדוד עם תחבושות.
-          </p>
+        <div class="beam-wrap reveal">
+          <div class="glove-checker spotlight-card" aria-labelledby="glove-checker-title">
+            <span class="section-eyebrow" data-i18n="checker_eyebrow">בודק כפפות</span>
+            <h3 id="glove-checker-title" data-i18n="checker_title">בדיקת מידת כפפות (oz) לפי גיל, משקל וגובה</h3>
+            <p class="contact-desc" data-i18n="checker_desc">הערכה כללית לשק — מומלץ תמיד למדוד עם תחבושות.</p>
 
-          <form id="gloveForm" class="glove-form" novalidate>
-            <div class="form-row">
-              <label for="userAge" data-i18n="label_age">גיל (שנים)</label>
-              <input
-                type="number"
-                id="userAge"
-                name="userAge"
-                min="6"
-                max="90"
-                inputmode="numeric"
-                placeholder="לדוגמה: 16"
-                required
-              />
+            <form id="gloveForm" class="glove-form" novalidate>
+              <div class="form-row">
+                <label for="userAge" data-i18n="label_age">גיל (שנים)</label>
+                <input type="number" id="userAge" name="userAge" min="6" max="90" inputmode="numeric" placeholder="לדוגמה: 16" required />
+              </div>
+
+              <div class="form-row">
+                <label for="userWeight" data-i18n="label_weight">משקל (ק״ג)</label>
+                <input type="number" id="userWeight" name="userWeight" min="20" max="180" step="0.5" inputmode="decimal" placeholder="לדוגמה: 62" required />
+              </div>
+
+              <div class="form-row">
+                <label for="userHeight" data-i18n="label_height">גובה (ס״מ)</label>
+                <input type="number" id="userHeight" name="userHeight" min="100" max="230" inputmode="numeric" placeholder="לדוגמה: 172" required />
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-full ripple-btn" data-i18n="btn_check_glove">
+                בדוק מידת כפפות מומלצת
+              </button>
+            </form>
+
+            <div class="glove-result" id="gloveResult" role="region" aria-live="polite">
+              <p class="result-placeholder" data-i18n="result_idle">
+                התוצאה תופיע כאן לאחר הזנת גיל, משקל וגובה.
+              </p>
             </div>
-
-            <div class="form-row">
-              <label for="userWeight" data-i18n="label_weight">משקל (ק״ג)</label>
-              <input
-                type="number"
-                id="userWeight"
-                name="userWeight"
-                min="20"
-                max="180"
-                step="0.5"
-                inputmode="decimal"
-                placeholder="לדוגמה: 62"
-                required
-              />
-            </div>
-
-            <div class="form-row">
-              <label for="userHeight" data-i18n="label_height">גובה (ס״מ)</label>
-              <input
-                type="number"
-                id="userHeight"
-                name="userHeight"
-                min="100"
-                max="230"
-                inputmode="numeric"
-                placeholder="לדוגמה: 172"
-                required
-              />
-            </div>
-
-            <button type="submit" class="btn btn-primary btn-full" data-i18n="btn_check_glove">
-              בדוק מידת כפפות מומלצת
-            </button>
-          </form>
-
-          <div class="glove-result" id="gloveResult" role="region" aria-live="polite">
-            <p class="result-placeholder" data-i18n="result_idle">
-              התוצאה תופיע כאן לאחר הזנת גיל, משקל וגובה.
-            </p>
           </div>
         </div>
       </div>
@@ -368,9 +297,7 @@
           <p data-i18n="about_p1">
             אני שליו ארזואן (Shalev Arzuan) מאשקלון. משתף אימונים, יסודות של אגרוף תאילנדי וטיפים פרקטיים למתחילים על שק.
           </p>
-          <p data-i18n="about_p2">
-            התוכנית: טכניקות בסיסיות, תיקון טעויות נפוצות והתמדה יומיומית.
-          </p>
+          <p data-i18n="about_p2">התוכנית: טכניקות בסיסיות, תיקון טעויות נפוצות והתמדה יומיומית.</p>
         </div>
       </div>
     </section>
@@ -385,22 +312,12 @@
 
         <div class="contact-card spotlight-card reveal">
           <div class="social-links-stack">
-            <a
-              class="social-row"
-              href="https://www.instagram.com/shalevarzuan"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <a class="social-row ripple-btn" href="https://www.instagram.com/shalevarzuan" target="_blank" rel="noopener noreferrer">
               <span>Instagram</span>
               <strong class="ltr">@shalevarzuan</strong>
             </a>
 
-            <a
-              class="social-row"
-              href="https://www.tiktok.com/@shalev_arzuan"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <a class="social-row ripple-btn" href="https://www.tiktok.com/@shalev_arzuan" target="_blank" rel="noopener noreferrer">
               <span>TikTok</span>
               <strong class="ltr">@shalev_arzuan</strong>
             </a>
