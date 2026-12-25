@@ -6,7 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
     window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
     document.documentElement.classList.contains("a11y-reduced-motion");
 
-  // Arena Sparks Canvas
+  // Arena Sparks Canvas (Blue & White)
   const canvas = document.getElementById("arenaCanvas");
   const ctx = canvas?.getContext("2d");
   const pointer = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.35, active: false };
@@ -26,7 +26,7 @@ document.addEventListener("DOMContentLoaded", () => {
       vx: (Math.random() - 0.5) * 0.6,
       vy: (Math.random() - 0.5) * 0.6 - 0.2,
       r: Math.random() * 2.1 + 0.7,
-      hue: Math.random() > 0.35 ? "255,30,56" : "255,123,0",
+      hue: Math.random() > 0.35 ? "77,163,255" : "255,255,255",
       a: Math.random() * 0.6 + 0.2
     }));
   };
@@ -255,12 +255,17 @@ document.addEventListener("DOMContentLoaded", () => {
     reveals.forEach((el) => el.classList.add("is-visible"));
   }
 
-  // Hero Image Fallback
+  // Hero Image Fallback & Aspect Fit
   const heroImg = document.querySelector("[data-fallback-hide='true']");
   const heroPlaceholder = heroImg?.parentElement?.querySelector(".media-placeholder");
   if (heroImg && heroPlaceholder) {
+    const syncAspect = () => {
+      if (!heroImg.naturalWidth || !heroImg.naturalHeight) return;
+      const ratio = heroImg.naturalWidth / heroImg.naturalHeight;
+      heroImg.classList.toggle("hero-img--contain", ratio < 0.9);
+    };
     const showPlaceholder = () => { heroImg.style.display = "none"; heroPlaceholder.style.display = "flex"; };
-    const showMedia = () => { heroPlaceholder.style.display = "none"; heroImg.style.display = "block"; };
+    const showMedia = () => { syncAspect(); heroPlaceholder.style.display = "none"; heroImg.style.display = "block"; };
     if (heroImg.complete && heroImg.naturalWidth > 0) showMedia(); else showPlaceholder();
     heroImg.addEventListener("load", showMedia);
     heroImg.addEventListener("error", showPlaceholder);
