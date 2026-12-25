@@ -34,20 +34,63 @@
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "Person",
-      "name": "שליו ארזואן",
-      "alternateName": ["Shalev Arzuan", "SHALEV ARZUAN"],
-      "description": "שליו ארזואן, בן 22 מאשקלון, יוצר תוכן בתחום האגרוף. אתר למתחילים בלבד ללימוד טכניקות מכה ראשוניות, טיפים על שק ובודק מידת כפפות.",
-      "address": {
-        "@type": "PostalAddress",
-        "addressLocality": "אשקלון",
-        "addressRegion": "מחוז הדרום",
-        "addressCountry": "IL"
-      },
-      "url": "https://shalevnew.onrender.com/",
-      "sameAs": [
-        "https://www.instagram.com/shalevarzuan",
-        "https://www.tiktok.com/@shalev_arzuan"
+      "@graph": [
+        {
+          "@type": "Person",
+          "@id": "https://shalevnew.onrender.com/#person",
+          "name": "שליו ארזואן",
+          "alternateName": ["Shalev Arzuan", "SHALEV ARZUAN"],
+          "description": "שליו ארזואן, בן 22 מאשקלון, יוצר תוכן בתחום האגרוף והאגרוף התאילנדי. אתר למתחילים בלבד ללימוד טכניקות מכה ראשוניות, טיפים על שק ובודק מידת כפפות.",
+          "jobTitle": "יוצר תוכן בתחום האגרוף והאגרוף התאילנדי",
+          "knowsAbout": [
+            "אגרוף",
+            "אגרוף תאילנדי",
+            "עבודת שק למתחילים",
+            "טכניקות מכה ראשוניות",
+            "מידות כפפות אגרוף"
+          ],
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "אשקלון",
+            "addressRegion": "מחוז הדרום",
+            "addressCountry": "IL"
+          },
+          "url": "https://shalevnew.onrender.com/",
+          "image": "https://shalevnew.onrender.com/assets/hero.jpg",
+          "sameAs": [
+            "https://www.instagram.com/shalevarzuan",
+            "https://www.tiktok.com/@shalev_arzuan"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://shalevnew.onrender.com/#website",
+          "url": "https://shalevnew.onrender.com/",
+          "name": "שליו ארזואן | אגרוף תאילנדי",
+          "inLanguage": ["he", "en"],
+          "author": {
+            "@id": "https://shalevnew.onrender.com/#person"
+          },
+          "publisher": {
+            "@id": "https://shalevnew.onrender.com/#person"
+          }
+        },
+        {
+          "@type": "AboutPage",
+          "@id": "https://shalevnew.onrender.com/#about",
+          "url": "https://shalevnew.onrender.com/#about",
+          "name": "אודות שליו ארזואן",
+          "isPartOf": {
+            "@id": "https://shalevnew.onrender.com/#website"
+          },
+          "about": {
+            "@id": "https://shalevnew.onrender.com/#person"
+          },
+          "mainEntity": {
+            "@id": "https://shalevnew.onrender.com/#person"
+          },
+          "inLanguage": "he"
+        }
       ]
     }
   </script>
