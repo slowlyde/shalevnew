@@ -290,9 +290,10 @@ document.addEventListener("DOMContentLoaded", () => {
       label_age: "Age (yrs)", label_weight: "Weight (kg)", label_height: "Height (cm)",
       btn_check_glove: "Check Recommended Glove Size",
       result_idle: "Result will appear here after entering age, weight, and height.",
-      about_eyebrow: "02 / ABOUT", about_title: "Shalev Arzuan — Muay Thai",
-      about_p1: "I'm Shalev Arzuan from Ashkelon, sharing training clips, Muay Thai basics, and practical bag tips.",
-      about_p2: "Plan: fundamentals, fixing common mistakes, and daily consistency.",
+      about_eyebrow: "02 / ABOUT", about_title: "About Shalev Arzuan",
+      about_p1: "Shalev Arzuan, 22, from Ashkelon, is a boxing and Muay Thai content creator. This site is for beginners only to learn initial strike techniques, based on practical bag work, short clips, and basic gear estimates.",
+      about_p2: "Included here: stance, straight punches, weight transfer, range, wrist protection, and glove size estimates (oz) by age, weight, and height.",
+      about_p3: "Not included: 1-on-1 coaching, in-person classes, advanced sparring, or medical advice.",
       contact_eyebrow: "03 / CHANNELS", contact_title: "Follow the Clips",
       location_label: "Location:", location_value: "Ashkelon, Israel",
       footer_sub: "Ashkelon", footer_rights: "All rights reserved."
